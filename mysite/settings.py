@@ -24,7 +24,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ft!n1ry+rm7+&yzxep%3k
 # Render ortamında çevresel değişkene göre dinamik DEBUG ayarı
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost', '.localhost']
 CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
 
 

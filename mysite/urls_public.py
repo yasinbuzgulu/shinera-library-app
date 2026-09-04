@@ -1,9 +1,9 @@
 from django.contrib import admin
 from django.urls import path
-from clients import views
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', views.public_home, name='public_home'),
-    path('register/', views.register, name='register'),
+    # Redirect public root straight to admin for B2B admin-managed workflow
+    path('', RedirectView.as_view(url='/admin/', permanent=False), name='public_home'),
 ]
