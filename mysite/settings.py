@@ -36,8 +36,9 @@ TENANT_DOMAIN_MODEL = "clients.Domain"   # Domain modelinin bulunduğu app
 
 SHARED_APPS = [
     'django_tenants',
-    'clients',  # Tenant ve Domain modellerinin olduğu ortak app
+    'library_saas.clients',  # Tenant ve Domain modellerinin olduğu ortak app
     'django.contrib.contenttypes',
+    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.messages',
@@ -46,11 +47,12 @@ SHARED_APPS = [
 
 TENANT_APPS = [
     'django.contrib.contenttypes',
+    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'library',  # Kitapların, kategorilerin olduğu senin tenant-specific app'in
+    'library_saas.library',  # Kitapların, kategorilerin olduğu tenant-specific app
 ]
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
