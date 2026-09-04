@@ -30,15 +30,34 @@ ALLOWED_HOSTS = []
 
 # Application definition
 
-INSTALLED_APPS = [
+# Django-Tenants Zorunlu Ayarları
+TENANT_MODEL = "clients.Client"          # Tenant modelinin bulunduğu app (Eğer app adın farklıysa başını değiştir)
+TENANT_DOMAIN_MODEL = "clients.Domain"   # Domain modelinin bulunduğu app
+
+SHARED_APPS = [
     'django_tenants',
-    'django.contrib.admin',
-    'django.contrib.auth',
+    'clients',  # Tenant ve Domain modellerinin olduğu ortak app
     'django.contrib.contenttypes',
+    'django.contrib.auth',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
 ]
+
+TENANT_APPS = [
+    'django.contrib.contenttypes',
+    'django.contrib.auth',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'library',  # Kitapların, kategorilerin olduğu senin tenant-specific app'in
+]
+
+INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
+
+DATABASE_ROUTERS = (
+    'django_tenants.routers.TenantSyncRouter',
+)
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -123,12 +142,3 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
-
-# Django-Tenants Ayarları
-TENANT_MODEL = "clients.Client"          # Tenant modelinin bulunduğu app ve sınıf adı
-TENANT_DOMAIN_MODEL = "clients.Domain"   # Domain modelinin bulunduğu app ve sınıf adı
-
-DATABASE_ROUTERS = (
-    'django_tenants.routers.TenantSyncRouter',
-)
