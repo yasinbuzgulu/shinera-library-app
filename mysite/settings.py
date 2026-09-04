@@ -11,32 +11,32 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 # Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ft!n1ry+rm7+&yzxep%3kld*+6wp&go&p2t4#m@xid#cr76)f9')
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ft!n1ry+rm7+&yzxep%3kld*+6wp&go&p2t4#m@xid#cr76)f9'
+# Render ortamında çevresel değişkene göre dinamik DEBUG ayarı
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
 
 
 # Application definition
 
-# Django-Tenants Zorunlu Ayarları
-TENANT_MODEL = "clients.Client"          # Tenant modelinin bulunduğu app (Eğer app adın farklıysa başını değiştir)
-TENANT_DOMAIN_MODEL = "clients.Domain"   # Domain modelinin bulunduğu app
+# Django-Tenants Zorunlu Ayarları (App adları 'library_saas.' önekiyle güncellendi)
+TENANT_MODEL = "library_saas.clients.Client"
+TENANT_DOMAIN_MODEL = "library_saas.clients.Domain"
 
 SHARED_APPS = [
     'django_tenants',
-    'library_saas.clients',  # Tenant ve Domain modellerinin olduğu ortak app
+    'library_saas.clients',  
     'django.contrib.contenttypes',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -52,7 +52,7 @@ TENANT_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'library_saas.library',  # Kitapların, kategorilerin olduğu tenant-specific app
+    'library_saas.library',  
 ]
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -62,7 +62,10 @@ DATABASE_ROUTERS = (
 )
 
 MIDDLEWARE = [
+    # django-tenants middleware en üstte olmalı!
+    'django_tenants.middleware.main.TenantMainMiddleware',
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', # Statik dosyalar için
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -93,19 +96,18 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        conn_max_age=600,
+        ssl_require=True
+    )
 }
+
+# Force the engine to use django-tenants backend
+DATABASES['default']['ENGINE'] = 'django_tenants.postgresql_backend'
 
 
 # Password validation
-# https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -123,24 +125,18 @@ AUTH_PASSWORD_VALIDATORS = [
 
 
 # Internationalization
-# https://docs.djangoproject.com/en/4.2/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
 
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/4.2/howto/static-files/
-
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
+# Cloudinary Media Storage Ayarları (Görseller için)
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
+# Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
