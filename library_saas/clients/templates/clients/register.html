@@ -1,0 +1,59 @@
+{% extends 'clients/base_public.html' %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12">
+    <div class="bg-white py-8 px-6 shadow-sm rounded-2xl border border-gray-100">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">Start Your Free Library</h2>
+        
+        <form method="post" action="{% url 'register' %}" class="space-y-5">
+            {% csrf_token %}
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Library Name</label>
+                <div class="mt-1">
+                    <input type="text" name="library_name" required placeholder="e.g., Jane's Collection" class="appearance-none block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Subdomain</label>
+                <div class="mt-1 flex rounded-xl shadow-sm">
+                    <input type="text" name="subdomain" required placeholder="jane" class="flex-1 min-w-0 block w-full px-3 py-3 rounded-none rounded-l-xl border border-gray-300 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    <span class="inline-flex items-center px-3 rounded-r-xl border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                        .localhost
+                    </span>
+                </div>
+                <p class="mt-1 text-xs text-gray-500">Only letters and numbers, no spaces.</p>
+            </div>
+            
+            <div class="border-t border-gray-200 pt-5">
+                <h3 class="text-sm font-medium text-gray-900 mb-4">Admin Account</h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" name="username" required class="mt-1 appearance-none block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email address</label>
+                        <input type="email" name="email" required class="mt-1 appearance-none block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" name="password" required class="mt-1 appearance-none block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Create My Library
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

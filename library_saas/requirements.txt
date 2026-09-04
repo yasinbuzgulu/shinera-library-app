@@ -1,0 +1,12 @@
+Django>=5.0,<6.0
+django-tenants
+psycopg2-binary
+
+Pillow
+requests
+
+dj-database-url
+django-cloudinary-storage
+cloudinary
+whitenoise
+gunicorn

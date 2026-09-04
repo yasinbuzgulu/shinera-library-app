@@ -1,0 +1,200 @@
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<div id="full-screen-modal" class="fixed inset-0 z-50 bg-white modal-slide-in flex flex-col h-full w-full">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-4 border-b border-gray-100 bg-white">
+        <h2 class="text-lg font-bold text-gray-900">Add New Book</h2>
+        <button type="button" onclick="closeScannerAndModal()" class="p-2 text-gray-400 hover:text-gray-600 rounded-full focus:outline-none focus:bg-gray-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+        </button>
+    </div>
+    
+    <!-- Modal Body -->
+    <div class="p-4 overflow-y-auto flex-grow bg-gray-50 pb-24">
+        
+        <!-- Scanner Section -->
+        <div class="mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-semibold text-gray-700">Scan ISBN Barcode</h3>
+                <button type="button" id="start-scanner-btn" class="px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-lg hover:bg-indigo-100 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Start Scanner
+                </button>
+                <button type="button" id="stop-scanner-btn" class="hidden px-3 py-1.5 bg-red-50 text-red-700 text-xs font-medium rounded-lg hover:bg-red-100 items-center">
+                    Stop Scanner
+                </button>
+            </div>
+            <div id="reader" class="w-full rounded-lg overflow-hidden hidden"></div>
+            
+            <div class="mt-4 flex space-x-2">
+                <input type="text" id="manual-isbn" placeholder="Or type ISBN here..." class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                <button type="button" id="fetch-btn" class="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-medium hover:bg-gray-800 flex-shrink-0">
+                    Search
+                </button>
+            </div>
+            <div id="fetch-status" class="text-xs mt-2 text-indigo-600 hidden">Fetching book data...</div>
+            <div id="fetch-error" class="text-xs mt-2 text-red-600 hidden"></div>
+        </div>
+
+        <form id="add-book-form" hx-post="{% url 'library:add_book' %}" hx-target="#main-content" hx-swap="innerHTML" class="space-y-5">
+            {% csrf_token %}
+            <input type="hidden" name="isbn" id="id_isbn">
+            <input type="hidden" name="thumbnail_url" id="id_thumbnail_url">
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+                <input type="text" name="title" id="id_title" required class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Author</label>
+                <input type="text" name="author" id="id_author" required class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Page Count</label>
+                    <input type="number" name="page_count" id="id_page_count" class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Publisher</label>
+                    <input type="text" name="publisher" id="id_publisher" class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                    <select name="status" class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white">
+                        <option value="IL">In Library</option>
+                        <option value="WL">Wishlist</option>
+                        <option value="LE">Lent</option>
+                        <option value="SO">Sold</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+                    <select name="condition" class="block w-full px-3 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white">
+                        <option value="NW">New</option>
+                        <option value="GD">Good</option>
+                        <option value="FR">Fair</option>
+                        <option value="PR">Poor</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Add book action bar -->
+            <div class="fixed bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 flex justify-end">
+                <button type="button" onclick="closeScannerAndModal()" class="px-5 py-3 border border-gray-300 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-50 mr-3">
+                    Cancel
+                </button>
+                <button type="submit" onclick="setTimeout(closeScannerAndModal, 100)" class="px-5 py-3 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 w-full sm:w-auto">
+                    Save Book
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let html5QrcodeScanner = null;
+
+    function initScanner() {
+        if (!html5QrcodeScanner) {
+            html5QrcodeScanner = new Html5Qrcode("reader");
+        }
+        
+        document.getElementById('reader').classList.remove('hidden');
+        document.getElementById('start-scanner-btn').classList.add('hidden');
+        document.getElementById('stop-scanner-btn').classList.remove('hidden');
+        document.getElementById('stop-scanner-btn').classList.add('flex');
+        
+        html5QrcodeScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 250, height: 150 } },
+            (decodedText, decodedResult) => {
+                document.getElementById('manual-isbn').value = decodedText;
+                stopScanner();
+                fetchBookData(decodedText);
+            },
+            (errorMessage) => {
+                // parse error, ignore
+            }
+        ).catch((err) => {
+            console.error("Camera access failed", err);
+            alert("Could not access camera. Please type the ISBN manually.");
+            stopScanner();
+        });
+    }
+
+    function stopScanner() {
+        if (html5QrcodeScanner && html5QrcodeScanner.isScanning) {
+            html5QrcodeScanner.stop().then((ignore) => {
+                document.getElementById('reader').classList.add('hidden');
+                document.getElementById('start-scanner-btn').classList.remove('hidden');
+                document.getElementById('stop-scanner-btn').classList.add('hidden');
+                document.getElementById('stop-scanner-btn').classList.remove('flex');
+            }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+            });
+        }
+    }
+
+    function closeScannerAndModal() {
+        stopScanner();
+        closeModal();
+    }
+
+    function fetchBookData(isbn) {
+        if (!isbn) return;
+        
+        document.getElementById('fetch-status').classList.remove('hidden');
+        document.getElementById('fetch-error').classList.add('hidden');
+        
+        fetch(`/fetch-isbn/?isbn=${encodeURIComponent(isbn)}`)
+            .then(response => {
+                if (!response.ok) throw new Error('Book not found');
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('fetch-status').classList.add('hidden');
+                document.getElementById('id_isbn').value = isbn;
+                document.getElementById('id_title').value = data.title || '';
+                document.getElementById('id_author').value = data.author || '';
+                document.getElementById('id_page_count').value = data.page_count || '';
+                document.getElementById('id_publisher').value = data.publisher || '';
+                document.getElementById('id_thumbnail_url').value = data.thumbnail || '';
+                
+                // Visual feedback
+                document.getElementById('manual-isbn').classList.add('ring-2', 'ring-green-500', 'border-green-500');
+                setTimeout(() => {
+                    document.getElementById('manual-isbn').classList.remove('ring-2', 'ring-green-500', 'border-green-500');
+                }, 2000);
+            })
+            .catch(error => {
+                document.getElementById('fetch-status').classList.add('hidden');
+                const errEl = document.getElementById('fetch-error');
+                errEl.textContent = error.message;
+                errEl.classList.remove('hidden');
+            });
+    }
+
+    document.getElementById('start-scanner-btn').addEventListener('click', initScanner);
+    document.getElementById('stop-scanner-btn').addEventListener('click', stopScanner);
+    
+    document.getElementById('fetch-btn').addEventListener('click', () => {
+        fetchBookData(document.getElementById('manual-isbn').value);
+    });
+    
+    document.getElementById('manual-isbn').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            fetchBookData(this.value);
+        }
+    });
+</script>

@@ -1,0 +1,30 @@
+<div class="mb-4">
+    <h2 class="text-2xl font-bold text-gray-800">Profile</h2>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <div class="flex items-center space-x-4">
+        <div class="h-16 w-16 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 text-2xl font-bold">
+            {{ request.user.username|make_list|first|upper }}
+        </div>
+        <div>
+            <h3 class="text-lg font-semibold text-gray-900">{{ request.user.username }}</h3>
+            <p class="text-gray-500 text-sm">{{ request.user.email }}</p>
+        </div>
+    </div>
+    
+    <div class="mt-6 border-t border-gray-100 pt-6">
+        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Library Stats</h4>
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-2xl font-bold text-gray-900">{{ book_count|default:"0" }}</p>
+                <p class="text-xs text-gray-500">Total Books</p>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-lg">
+                <p class="text-2xl font-bold text-indigo-600">{{ reading_count|default:"0" }}</p>
+                <p class="text-xs text-gray-500">Reading</p>
+            </div>
+        </div>
+    </div>
+</div>
+
