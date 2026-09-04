@@ -31,8 +31,8 @@ CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
 # Application definition
 
 # Django-Tenants Zorunlu Ayarları (App adları 'library_saas.' önekiyle güncellendi)
-TENANT_MODEL = "library_saas.clients.Client"
-TENANT_DOMAIN_MODEL = "library_saas.clients.Domain"
+TENANT_MODEL = "clients.Client"
+TENANT_DOMAIN_MODEL = "clients.Domain"
 
 SHARED_APPS = [
     'django_tenants',
