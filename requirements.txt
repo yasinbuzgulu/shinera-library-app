@@ -4,3 +4,9 @@ psycopg2-binary==2.9.12
 django==4.2
 django-tenants==3.9.0
 asgiref==3.11.1
+gunicorn
+dj-database-url
+django-cloudinary-storage
+cloudinary
+whitenoise
+Pillow
