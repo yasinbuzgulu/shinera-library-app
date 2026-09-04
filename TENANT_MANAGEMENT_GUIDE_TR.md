@@ -79,3 +79,4 @@ Bir müşteri `http://customer1.shinera.duckdns.org` adresine girdiğinde, uygul
 4. PostgreSQL'in `search_path` (arama yolu) ayarını `customer1` şeması olarak değiştirir.
 
 Böylece müşteri, sadece kendine ait kütüphane verilerine erişebilir ve özel tenant yöneticisi (admin) kimlik bilgileriyle `http://customer1.shinera.duckdns.org/admin/` üzerinden kendi yönetim paneline giriş yapabilir.
+
