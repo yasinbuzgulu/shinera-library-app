@@ -36,7 +36,7 @@ TENANT_DOMAIN_MODEL = "clients.Domain"
 
 SHARED_APPS = [
     'django_tenants',
-    'library_saas.clients',  
+    'clients',  
     'django.contrib.contenttypes',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -52,7 +52,7 @@ TENANT_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'library_saas.library',  
+    'library',  
 ]
 
 INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
@@ -74,7 +74,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'mysite.urls'
+ROOT_URLCONF = 'mysite.urls_tenant'
+PUBLIC_SCHEMA_URLCONF = 'mysite.urls_public'
 
 TEMPLATES = [
     {
