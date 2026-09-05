@@ -16,4 +16,4 @@ RUN pip install --no-cache-dir gunicorn
 
 COPY . /app/
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "library_saas.wsgi:application"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} mysite.wsgi:application"]

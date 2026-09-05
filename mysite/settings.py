@@ -12,10 +12,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ft!n1ry+rm7+&yzxep%3kld*+6wp&go&p2t4#m@xid#cr76)f9')
 
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost', '.localhost']
-CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
+    'ALLOWED_HOSTS',
+    '.onrender.com,.duckdns.org,127.0.0.1,localhost,.localhost',
+).split(',') if host.strip()]
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.environ.get(
+    'CSRF_TRUSTED_ORIGINS',
+    'https://*.onrender.com,https://*.duckdns.org',
+).split(',') if origin.strip()]
 
 # --- Ortak Uygulamalar (Sadece Public Şemada Çalışacaklar) ---
 SHARED_APPS = [
@@ -137,5 +143,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 if os.environ.get('CLOUDINARY_URL'):
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
