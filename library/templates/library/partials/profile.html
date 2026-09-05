@@ -1,5 +1,6 @@
+{% load i18n %}
 <div class="mb-4">
-    <h2 class="text-2xl font-bold text-gray-800">Profile</h2>
+    <h2 class="text-2xl font-bold text-gray-800">{% trans "Profile" %}</h2>
 </div>
 
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -14,17 +15,25 @@
     </div>
     
     <div class="mt-6 border-t border-gray-100 pt-6">
-        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">Library Stats</h4>
+        <h4 class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">{% trans "Library Stats" %}</h4>
         <div class="grid grid-cols-2 gap-4">
             <div class="bg-gray-50 p-4 rounded-lg">
                 <p class="text-2xl font-bold text-gray-900">{{ book_count|default:"0" }}</p>
-                <p class="text-xs text-gray-500">Total Books</p>
+                <p class="text-xs text-gray-500">{% trans "Total Books" %}</p>
             </div>
             <div class="bg-gray-50 p-4 rounded-lg">
                 <p class="text-2xl font-bold text-indigo-600">{{ reading_count|default:"0" }}</p>
-                <p class="text-xs text-gray-500">Reading</p>
+                <p class="text-xs text-gray-500">{% trans "Reading" %}</p>
             </div>
         </div>
     </div>
+
+    {% if request.user.is_staff %}
+    <div class="mt-6 border-t border-gray-100 pt-6">
+        <button type="button" hx-get="{% url 'users:user_list' %}" hx-target="#main-content" hx-push-url="true" class="w-full rounded-lg bg-indigo-600 px-4 py-3 text-sm font-medium text-white hover:bg-indigo-700">
+            {% trans "Manage Users" %}
+        </button>
+    </div>
+    {% endif %}
 </div>
 

@@ -1,21 +1,22 @@
 {% extends "registration/base_auth.html" %}
+{% load i18n %}
 
-{% block title %}Verify OTP{% endblock %}
+{% block title %}{% trans "Verify OTP" %}{% endblock %}
 
 {% block content %}
-<p class="text-sm text-gray-500 mb-4">Check your phone (or the server console) for the 6-digit OTP code.</p>
+<p class="text-sm text-gray-500 mb-4">{% trans "Check your phone (or the server console) for the 6-digit OTP code." %}</p>
 <form method="post" action="{% url 'sms_reset_verify' %}" class="space-y-4">
     {% csrf_token %}
     <div>
-        <label class="block text-sm font-medium text-gray-700">6-Digit OTP</label>
+        <label class="block text-sm font-medium text-gray-700">{% trans "6-Digit OTP" %}</label>
         <input type="text" name="otp" required maxlength="6" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-center tracking-widest text-lg font-mono">
     </div>
     <div>
-        <label class="block text-sm font-medium text-gray-700">New Password</label>
+        <label class="block text-sm font-medium text-gray-700">{% trans "New Password" %}</label>
         <input type="password" name="password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
     </div>
     <button type="submit" class="w-full py-2.5 px-4 rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
-        Reset Password
+        {% trans "Reset Password" %}
     </button>
 </form>
 {% endblock %}

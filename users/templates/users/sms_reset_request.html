@@ -1,21 +1,22 @@
 {% extends "registration/base_auth.html" %}
+{% load i18n %}
 
-{% block title %}SMS Password Reset{% endblock %}
+{% block title %}{% trans "SMS Password Reset" %}{% endblock %}
 
 {% block content %}
-<p class="text-sm text-gray-500 mb-4">Enter your phone number to receive a 6-digit OTP code.</p>
+<p class="text-sm text-gray-500 mb-4">{% trans "Enter your phone number to receive a 6-digit OTP code." %}</p>
 <form method="post" action="{% url 'sms_reset_request' %}" class="space-y-4">
     {% csrf_token %}
     <div>
-        <label class="block text-sm font-medium text-gray-700">Phone Number</label>
+        <label class="block text-sm font-medium text-gray-700">{% trans "Phone Number" %}</label>
         <input type="tel" name="phone" placeholder="+1234567890" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
     </div>
     <button type="submit" class="w-full py-2.5 px-4 rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
-        Send OTP
+        {% trans "Send OTP" %}
     </button>
 </form>
 <div class="mt-4 text-center">
-    <a href="{% url 'login' %}" class="text-sm text-indigo-600 hover:text-indigo-500">Back to login</a>
+    <a href="{% url 'login' %}" class="text-sm text-indigo-600 hover:text-indigo-500">{% trans "Back to login" %}</a>
 </div>
 {% endblock %}
 

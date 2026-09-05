@@ -1,0 +1,56 @@
+{% load i18n %}
+<div id="full-screen-modal" class="fixed inset-0 z-50 flex h-full w-full flex-col bg-white modal-slide-in">
+    <div class="flex items-center justify-between border-b border-gray-100 bg-white p-4">
+        <h2 class="text-lg font-bold text-gray-900">{{ form_title }}</h2>
+        <button type="button" onclick="closeModal()" aria-label="{% trans 'Close' %}" class="rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+
+    <form method="post" hx-post="{% if editing_user %}{% url 'users:user_edit' editing_user.id %}{% else %}{% url 'users:user_create' %}{% endif %}" hx-target="#main-content" hx-swap="innerHTML" hx-on::after-request="if (event.detail.successful) closeModal()" class="flex flex-1 flex-col">
+        {% csrf_token %}
+        <div class="flex-grow space-y-4 overflow-y-auto bg-gray-50 p-4 pb-24">
+            {% if form.non_field_errors %}
+            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            {% for field in form %}
+            <div>
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+                    {{ field }}
+                    {{ field.label }}
+                </label>
+                {% else %}
+                <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium text-gray-700">{{ field.label }}</label>
+                {{ field }}
+                {% endif %}
+                {% if field.help_text %}<p class="mt-1 text-xs text-gray-500">{{ field.help_text }}</p>{% endif %}
+                {% for error in field.errors %}<p class="mt-1 text-xs text-red-600">{{ error }}</p>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="fixed bottom-0 left-0 right-0 flex justify-end gap-3 border-t border-gray-100 bg-white p-4">
+            <button type="button" onclick="closeModal()" class="rounded-xl border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50">{% trans "Cancel" %}</button>
+            <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-3 text-sm font-medium text-white hover:bg-indigo-700">{{ submit_label }}</button>
+        </div>
+    </form>
+</div>
+
+<style>
+    #full-screen-modal input:not([type="checkbox"]) {
+        display: block;
+        width: 100%;
+        border: 1px solid #d1d5db;
+        border-radius: 0.75rem;
+        padding: 0.75rem;
+        background: white;
+    }
+
+    #full-screen-modal input:focus {
+        border-color: #6366f1;
+        outline: 2px solid transparent;
+        box-shadow: 0 0 0 2px #c7d2fe;
+    }
+</style>

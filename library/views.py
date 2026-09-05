@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.http import HttpResponse
 from .models import Book, Genre, BookImage
@@ -87,6 +87,7 @@ def add_book(request):
         status = request.POST.get('status')
         condition = request.POST.get('condition')
         thumbnail_url = request.POST.get('thumbnail_url', '')
+        uploaded_images = request.FILES.getlist('images')
         
         book = Book.objects.create(
             title=title,
@@ -102,13 +103,54 @@ def add_book(request):
             try:
                 img_response = requests.get(thumbnail_url)
                 if img_response.status_code == 200:
-                    book_image = BookImage(book=book, caption='Cover image')
+                    image_position = book.images.count()
+                    book_image = BookImage(book=book, caption='Cover image', position=image_position)
                     # Save the image content
                     book_image.image.save(f'cover_{book.id}.jpg', ContentFile(img_response.content), save=True)
             except Exception as e:
                 pass # fail silently for image download
+
+        next_position = book.images.count()
+        for uploaded_image in uploaded_images:
+            BookImage.objects.create(book=book, image=uploaded_image, position=next_position)
+            next_position += 1
         
         books = Book.objects.all().select_related('genre').prefetch_related('images')
         return render(request, 'library/partials/book_list.html', {'books': books})
     
-    return render(request, 'library/partials/add_book_modal.html')
+    return render(request, 'library/partials/add_book_modal.html', {'edit_mode': False})
+
+@login_required
+def edit_book(request, book_id):
+    book = get_object_or_404(Book, id=book_id)
+
+    if request.method == "POST":
+        book.title = request.POST.get('title', book.title)
+        book.author = request.POST.get('author', book.author)
+        book.isbn = request.POST.get('isbn', book.isbn)
+        book.page_count = request.POST.get('page_count') or None
+        book.publisher = request.POST.get('publisher', book.publisher)
+        book.status = request.POST.get('status', book.status)
+        book.condition = request.POST.get('condition', book.condition)
+        book.save()
+
+        delete_ids = set(request.POST.getlist('delete_images'))
+        for image in book.images.filter(id__in=delete_ids):
+            image.image.delete(save=False)
+            image.delete()
+
+        for position, image_id in enumerate(request.POST.getlist('image_order')):
+            BookImage.objects.filter(book=book, id=image_id).update(position=position)
+
+        next_position = book.images.count()
+        for uploaded_image in request.FILES.getlist('images'):
+            BookImage.objects.create(book=book, image=uploaded_image, position=next_position)
+            next_position += 1
+
+        books = Book.objects.all().select_related('genre').prefetch_related('images')
+        return render(request, 'library/partials/book_list.html', {'books': books})
+
+    return render(request, 'library/partials/add_book_modal.html', {
+        'book': book,
+        'edit_mode': True,
+    })

@@ -1,5 +1,6 @@
+{% load i18n %}
 <div class="mb-4">
-    <h2 class="text-2xl font-bold text-gray-800 mb-4">Search Library</h2>
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">{% trans "Search Library" %}</h2>
     
     <div class="relative">
         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -11,7 +12,7 @@
             type="search" 
             name="q" 
             class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-xl leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm shadow-sm" 
-            placeholder="Search by title, author, or ISBN..." 
+            placeholder="{% trans "Search by title, author, or ISBN..." %}" 
             hx-get="{% url 'library:search_results' %}" 
             hx-trigger="keyup changed delay:300ms, search" 
             hx-target="#search-results"
@@ -25,7 +26,7 @@
         <svg class="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
         </svg>
-        <p class="text-sm">Start typing to search your collection.</p>
+        <p class="text-sm">{% trans "Start typing to search your collection." %}</p>
     </div>
 </div>
 
