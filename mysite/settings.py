@@ -56,7 +56,9 @@ SHARED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',
     'django.contrib.staticfiles',
+    'cloudinary',
 ]
 
 # --- Müşteri Uygulamaları (Her Müşterinin Kendi Şemasında Çalışacaklar) ---
@@ -66,7 +68,9 @@ TENANT_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',
     'django.contrib.staticfiles',
+    'cloudinary',
     
     # Local Apps (Sadece o müşteriye ait olacak veriler)
     'library',
