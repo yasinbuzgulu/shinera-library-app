@@ -18,10 +18,15 @@ ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
     'ALLOWED_HOSTS',
     '.onrender.com,.duckdns.org,127.0.0.1,localhost,.localhost',
 ).split(',') if host.strip()]
-CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.environ.get(
+configured_csrf_origins = [origin.strip() for origin in os.environ.get(
     'CSRF_TRUSTED_ORIGINS',
-    'https://*.onrender.com,https://*.duckdns.org',
+    '',
 ).split(',') if origin.strip()]
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
+    *configured_csrf_origins,
+    'https://shinera-library-app.onrender.com',
+    'https://shinera.duckdns.org',
+]))
 
 # --- Ortak Uygulamalar (Sadece Public Şemada Çalışacaklar) ---
 SHARED_APPS = [
