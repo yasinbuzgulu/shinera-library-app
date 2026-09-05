@@ -18,6 +18,8 @@ ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost', '.lo
 CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
 
 INSTALLED_APPS = [
+    'django_tenants', 
+    'clients',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -31,6 +33,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    # Tenant Middleware en üstte olmalıdır (Gelen isteğin hangi tenant'a ait olduğunu belirler)
+    'django_tenants.middleware.main.TenantMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -63,12 +67,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'mysite.wsgi.application'
 
-DATABASES = {
-    'default': dj_database_url.config(default='postgres://postgres:mysecretpassword@localhost:5432/library_saas_db', 
-        conn_max_age=600,
-        ssl_require=False
-    )
-}
+# --- Django-Tenants Veritabanı ve Model Ayarları ---
+DATABASES = dj_database_url.config(
+    default='postgres://postgres:mysecretpassword@localhost:5432/library_saas_db', 
+    conn_max_age=600,
+    ssl_require=False
+)
+# Veritabanı motorunu django-tenants backend'ine çeviriyoruz:
+DATABASES['default']['ENGINE'] = 'django_tenants.postgresql_backend'
+
+TENANT_MODEL = "clients.Client"
+TENANT_DOMAIN_MODEL = "clients.Domain"
+
+DATABASE_ROUTERS = (
+    'django_tenants.routers.TenantSyncRouter',
+)
+# --------------------------------------------------
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -85,7 +99,6 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 LANGUAGE_CODE = 'en'
 TIME_ZONE = 'UTC'
 USE_I18N = True
@@ -99,7 +112,6 @@ LANGUAGES = (
 LOCALE_PATHS = [
     BASE_DIR / 'locale',
 ]
-
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
