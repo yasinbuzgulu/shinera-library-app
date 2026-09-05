@@ -9,3 +9,4 @@ django-cloudinary-storage
 cloudinary
 whitenoise
 Pillow
+django-tenants==3.9.0

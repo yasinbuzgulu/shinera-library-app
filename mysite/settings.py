@@ -17,9 +17,21 @@ DEBUG = True
 ALLOWED_HOSTS = ['.onrender.com', '.duckdns.org', '127.0.0.1', 'localhost', '.localhost']
 CSRF_TRUSTED_ORIGINS = ['https://*.onrender.com', 'https://*.duckdns.org']
 
-INSTALLED_APPS = [
+# --- Ortak Uygulamalar (Sadece Public Şemada Çalışacaklar) ---
+SHARED_APPS = [
     'django_tenants', 
-    'clients',
+    'clients',  # Tenant ve Domain modellerinin olduğu ana app
+    
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+]
+
+# --- Müşteri Uygulamaları (Her Müşterinin Kendi Şemasında Çalışacaklar) ---
+TENANT_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -27,14 +39,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
-    # Local Apps
+    # Local Apps (Sadece o müşteriye ait olacak veriler)
     'library',
     'users',
 ]
 
+# Django'nun tanıması için ikisini birleştiriyoruz:
+INSTALLED_APPS = list(SHARED_APPS) + [app for app in TENANT_APPS if app not in SHARED_APPS]
+
 MIDDLEWARE = [
     # Tenant Middleware en üstte olmalıdır (Gelen isteğin hangi tenant'a ait olduğunu belirler)
-    'django_tenants.middleware.main.TenantMiddleware',
+    'django_tenants.middleware.main.TenantMainMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -68,11 +83,12 @@ TEMPLATES = [
 WSGI_APPLICATION = 'mysite.wsgi.application'
 
 # --- Django-Tenants Veritabanı ve Model Ayarları ---
-DATABASES = dj_database_url.config(
-    default='postgres://postgres:mysecretpassword@localhost:5432/library_saas_db', 
-    conn_max_age=600,
-    ssl_require=False
-)
+database_url = os.environ.get('DATABASE_URL', 'postgres://postgres:mysecretpassword@localhost:5432/library_saas_db')
+
+DATABASES = {
+    'default': dj_database_url.parse(database_url, conn_max_age=600, ssl_require=False)
+}
+
 # Veritabanı motorunu django-tenants backend'ine çeviriyoruz:
 DATABASES['default']['ENGINE'] = 'django_tenants.postgresql_backend'
 
