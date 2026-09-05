@@ -14,6 +14,22 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ft!n1ry+rm7+&yzxep%3k
 
 DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
+# Send production request tracebacks to the process logs collected by Render.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler'},
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}
+
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
     'ALLOWED_HOSTS',
     '.onrender.com,.duckdns.org,127.0.0.1,localhost,.localhost',
@@ -25,7 +41,9 @@ configured_csrf_origins = [origin.strip() for origin in os.environ.get(
 CSRF_TRUSTED_ORIGINS = list(dict.fromkeys([
     *configured_csrf_origins,
     'https://shinera-library-app.onrender.com',
+    'https://*.onrender.com',
     'https://shinera.duckdns.org',
+    'https://*.duckdns.org',
 ]))
 
 # --- Ortak Uygulamalar (Sadece Public Şemada Çalışacaklar) ---
@@ -154,3 +172,5 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+CSRF_COOKIE_DOMAIN = None
