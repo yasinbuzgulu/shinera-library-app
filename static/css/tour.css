@@ -1,0 +1,136 @@
+/* Tour CSS */
+
+.tour-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    transition: opacity 0.3s ease;
+    pointer-events: auto;
+}
+
+.tour-highlight-active {
+    position: relative !important;
+    z-index: 10000 !important;
+    background-color: white; /* Optional: adjust based on target, but usually we just raise z-index */
+    border-radius: 4px;
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.9), 0 0 15px rgba(0,0,0,0.5);
+    pointer-events: auto !important;
+    transition: box-shadow 0.3s ease;
+}
+
+.tour-popover {
+    position: absolute;
+    z-index: 10001;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 320px;
+    max-width: 90vw;
+    padding: 20px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.tour-popover.tour-popover-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.tour-popover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.tour-step-indicator {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.tour-close-btn {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    padding: 0;
+}
+
+.tour-close-btn:hover {
+    color: #4b5563;
+}
+
+.tour-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 8px 0;
+}
+
+.tour-description {
+    font-size: 14px;
+    color: #4b5563;
+    line-height: 1.5;
+    margin: 0 0 20px 0;
+}
+
+.tour-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.tour-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.tour-btn-skip {
+    background: transparent;
+    color: #6b7280;
+    padding: 8px 0;
+}
+
+.tour-btn-skip:hover {
+    color: #374151;
+}
+
+.tour-btn-prev {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.tour-btn-prev:hover {
+    background: #e5e7eb;
+}
+
+.tour-btn-next {
+    background: #4f46e5;
+    color: white;
+}
+
+.tour-btn-next:hover {
+    background: #4338ca;
+}
+
+/* Arrow pointer */
+.tour-arrow {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+}

@@ -1,21 +1,27 @@
-with open("library/models.py", "r") as f:
+with open("users/models.py", "r") as f:
     content = f.read()
 
-if "gettext_lazy" not in content:
-    content = "from django.utils.translation import gettext_lazy as _\n" + content
+new_model = """
+class UserTour(models.Model):
+    STATUS_CHOICES = (
+        ('completed', 'Completed'),
+        ('dismissed', 'Dismissed'),
+    )
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='tours')
+    tour_key = models.CharField(max_length=50)
+    version = models.IntegerField(default=1)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES)
+    updated_at = models.DateTimeField(auto_now=True)
 
-content = content.replace("'In Library'", "_('In Library')")
-content = content.replace("'Lent'", "_('Lent')")
-content = content.replace("'Sold'", "_('Sold')")
-content = content.replace("'Wishlist'", "_('Wishlist')")
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'tour_key'], name='unique_user_tour')
+        ]
 
-content = content.replace("'New'", "_('New')")
-content = content.replace("'Good'", "_('Good')")
-content = content.replace("'Fair'", "_('Fair')")
-content = content.replace("'Poor'", "_('Poor')")
+    def __str__(self):
+        return f"{self.user.username} - {self.tour_key} ({self.status})"
+"""
 
-content = content.replace("'Active'", "_('Active')")
-content = content.replace("'Returned'", "_('Returned')")
-
-with open("library/models.py", "w") as f:
-    f.write(content)
+if "class UserTour" not in content:
+    with open("users/models.py", "a") as f:
+        f.write("\n" + new_model)
